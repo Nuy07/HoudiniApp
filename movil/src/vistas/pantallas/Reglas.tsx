@@ -2,7 +2,8 @@ import { ACCIONES, nombreAccion } from '../../dominio/catalogos';
 import type { Regla } from '../../dominio/modelos';
 import { Mini } from '../componentes/botones';
 import { Fila, Tarjeta } from '../componentes/cajas';
-import { Interruptor, Opciones } from '../componentes/entradas';
+import { Opciones } from '../componentes/entradas';
+import { AjustesAgitar, AjustesFondo } from '../componentes/GatillosFondo';
 import { Nota, Titulo } from '../componentes/textos';
 import { useApp } from '../contexto';
 import { editarRegla } from '../formularios/regla';
@@ -11,7 +12,7 @@ import { useConfirmar } from '../ganchos/useConfirmar';
 export function Reglas() {
   const app = useApp();
   const confirmar = useConfirmar();
-  const { reglas, gps, agitar, preferencias } = app;
+  const { reglas, gps, preferencias } = app;
   const lista = reglas.listar();
 
   const alternar = (r: Regla) => {
@@ -38,7 +39,8 @@ export function Reglas() {
         <Nota>Funciona sin internet y con la app abierta. Tu ubicación no sale del teléfono.</Nota>
       </Tarjeta>
       <Tarjeta titulo="Gatillos">
-        <Interruptor t="Agitar el teléfono" valor={agitar.activado} fn={(si) => agitar.cambiar(si)} />
+        <AjustesAgitar />
+        <AjustesFondo />
         <Opciones t="Los gatillos activan" opciones={ACCIONES} valor={preferencias.leer('accion', 'llamada')} fn={(v) => preferencias.guardar('accion', v)} />
       </Tarjeta>
     </>

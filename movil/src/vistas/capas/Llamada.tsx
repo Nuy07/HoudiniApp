@@ -2,7 +2,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { DatosLlamada } from '../../dominio/modelos';
@@ -39,7 +39,8 @@ function Alternar({ texto }: { texto: string }) {
 export function Llamada({ datos }: { datos: DatosLlamada }) {
   useKeepAwake();
   const margen = useSafeAreaInsets();
-  const { llamada } = useContenedor();
+  const { llamada, fondo } = useContenedor();
+  useEffect(() => () => fondo.sobreBloqueo(false), []);
   const { estilo, enCurso, segundos, oculta, contestar, mostrar } = useLlamada(datos);
   // El botón "atrás" no cierra la llamada, igual que en una real.
   useBotonAtras(() => true);

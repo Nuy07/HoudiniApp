@@ -10,7 +10,7 @@ export type Campo = {
   ayuda?: string;
   max?: number;
   opciones?: [string, string][];
-  extra?: { texto: string; accion: () => Promise<Valores> }; // botón que rellena campos
+  extra?: { texto: string; accion: (v: Valores) => Promise<Valores | void> }; // botón junto al campo; puede rellenar campos
 };
 export type DatosFormulario = { titulo: string; campos: Campo[]; guardar: (v: Valores) => void | Promise<void> };
 

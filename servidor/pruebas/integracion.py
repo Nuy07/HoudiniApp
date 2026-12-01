@@ -24,7 +24,7 @@ def preparar():
 
 
 def probar():
-    with TestClient(crear_app(Configuracion(url_bd=url))) as c:
+    with TestClient(crear_app(Configuracion(url_bd=url, espacio_voces=""))) as c:
         def pide(metodo, ruta, token=None, **k):
             return c.request(metodo, f"/api{ruta}", headers={"Authorization": f"Bearer {token}"} if token else {}, **k)
 
@@ -69,6 +69,41 @@ def probar():
         es(pide("DELETE", f"/marketplace/{n}", ta), 204)
         es(pide("POST", f"/marketplace/{n}/descargar"), 404)
 
+        # Voces con IA
+        audio = [("archivos", ("a.m4a", b"x" * 30_000, "audio/mp4"))]
+        datos = {"nombre": "Mamá", "consentimiento": "true"}
+        es(pide("POST", "/voces", ta, data=datos, files=audio), 501)
+        borradas = []
+
+        class Proveedor:
+            def clonar(self, nombre, archivos):
+                return "p-" + nombre
+
+            def hablar(self, i, texto):
+                return b"ID3" + texto.encode()
+
+            def borrar(self, i):
+                borradas.append(i)
+        c.app.state.contenedor.voces._proveedor = Proveedor()
+        es(pide("POST", "/voces", ta, data={**datos, "consentimiento": "false"}, files=audio), 400)
+        v = es(pide("POST", "/voces", ta, data=datos, files=audio), 201)
+        assert es(pide("GET", "/voces", ta), 200) == [v]
+        r = pide("POST", f"/voces/{v['id']}/hablar", ta, json={"texto": "Hola"})
+        assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg" and r.content == b"ID3Hola"
+        es(pide("POST", f"/voces/{v['id']}/hablar", tb, json={"texto": "Hola"}), 404)
+        es(pide("POST", "/voces", ta, data=datos, files=[("archivos", ("g.m4a", b"x" * 41_000_000, "audio/mp4"))]), 413)
+        grande = iter([b"x" * 1_000_000] * 2)  # sin tamaño declarado
+        es(c.post("/api/login", content=grande, headers={"Content-Type": "application/json"}), 413)
+        es(pide("DELETE", f"/voces/{v['id']}", ta), 204)
+        from app.infraestructura.repositorios.muestras import MuestrasPostgres
+        from app.dominio.entidades import ArchivoAudio
+        muestras = MuestrasPostgres(c.app.state.contenedor.bd)
+        muestras.guardar("prueba-1", ArchivoAudio("m.ogg", b"OggS-prueba", "audio/ogg"))
+        assert muestras.leer("prueba-1") == ArchivoAudio("m.ogg", b"OggS-prueba", "audio/ogg")
+        muestras.borrar("prueba-1")
+        assert muestras.leer("prueba-1") is None
+        es(pide("POST", "/voces", ta, data=datos, files=audio), 201)  # queda una para borrar con la cuenta
+
         # Cómplices y alertas
         alerta = {"mensaje": "ayuda", "lat": 20.4, "lng": -100}
         es(pide("POST", "/alertas", ta, json=alerta), 400)
@@ -103,6 +138,7 @@ def probar():
             assert ws.receive_json()["tipo"] == "listo"
             ta = es(pide("POST", "/login", json=ana), 200)["token"]
             es(pide("DELETE", "/cuenta", ta), 204)
+            assert borradas == ["p-houdini-1-Mamá", "p-houdini-1-Mamá"]
             assert es(pide("GET", "/complices", tb), 200) == []
         with c.websocket_connect("/tiempo-real") as ws:
             ws.send_json({"tipo": "auth", "token": "malo"})

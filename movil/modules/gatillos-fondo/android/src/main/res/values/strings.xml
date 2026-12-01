@@ -1,0 +1,4 @@
+<resources>
+  <string name="gatillos_accesibilidad_nombre">HoudiniApp: teclas de volumen</string>
+  <string name="gatillos_accesibilidad_descripcion">Activa tu escape con las teclas de volumen aunque la app esté cerrada: bajar, subir y bajar en menos de 2 segundos. HoudiniApp solo mira esas teclas: no lee la pantalla ni lo que escribes.</string>
+</resources>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Voz } from '../../dominio/modelos';
 import { Text } from 'react-native';
 import { s } from '../../estilos/perfiles';
 import { Mini } from '../componentes/botones';
@@ -10,9 +11,10 @@ import { useConfirmar } from '../ganchos/useConfirmar';
 
 type Elemento = { id: number; nombre: string };
 
-function Seccion({ t, nuevo, children }: { t: string; nuevo: () => void; children: ReactNode[] }) {
+function Seccion({ t, nuevo, extra, children }: { t: string; nuevo: () => void; extra?: ReactNode; children: ReactNode[] }) {
   return (
     <Tarjeta titulo={t} boton={<Mini t="Agregar" fn={nuevo} />}>
+      {extra}
       {children.length ? children : <Nota>Todavía no hay nada aquí.</Nota>}
     </Tarjeta>
   );
@@ -31,6 +33,8 @@ function Eliminar({ de, f }: { de: { eliminar(id: number): void }; f: Elemento }
 
 export function Perfiles() {
   const app = useApp();
+  const detalleVoz = (z: Voz) => (z.iaId === null ? `${z.guion.length} frases`
+    : `Voz con IA, audio ${app.vocesIA.listas(z)} de ${z.guion.length} frases`);
   const perfiles = app.perfiles.listar();
   const voces = app.voces.listar();
   const bombas = app.bombas.listar();
@@ -51,10 +55,16 @@ export function Perfiles() {
           );
         })}
       </Seccion>
-      <Seccion t="Voces" nuevo={() => editarVoz(app)}>
+      <Seccion t="Voces" nuevo={() => editarVoz(app)} extra={<Mini t="Clonar con IA" tono="si" fn={() => app.navegacion.ir('voces')} />}>
         {voces.map((z, i) => (
-          <Fila key={z.id} primera={i === 0} t={z.nombre} sub={`${z.guion.length} frases`}>
+          <Fila key={z.id} primera={i === 0} t={z.nombre} sub={detalleVoz(z)}>
             <Mini t="Editar" fn={() => editarVoz(app, z)} />
+            {z.iaId !== null && app.vocesIA.listas(z) < z.guion.length && (
+              <Mini t={app.vocesIA.estaPreparando(z) ? 'Preparando…' : 'Preparar audio'} fn={async () => {
+                const n = await app.vocesIA.preparar(z);
+                app.avisos.mostrar(`Audio listo: ${n} de ${z.guion.length} frases.`);
+              }} />
+            )}
             <Mini t="Publicar" fn={() => publicarVoz(app, z)} />
             <Eliminar de={app.voces} f={z} />
           </Fila>

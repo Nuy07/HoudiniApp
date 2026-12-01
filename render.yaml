@@ -16,3 +16,7 @@ services:
         sync: false # Render te la pide: nunca se guarda en GitHub
       - key: ANTHROPIC_API_KEY # opcional: IA generativa
         sync: false
+      - key: HF_TOKEN # opcional: más cuota para las voces gratis
+        sync: false
+      - key: ELEVENLABS_API_KEY # opcional: voces de pago
+        sync: false

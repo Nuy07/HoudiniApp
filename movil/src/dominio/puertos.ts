@@ -2,7 +2,7 @@
 // así los servicios no dependen de Expo, SQLite ni internet.
 import type {
   Bomba, Catalogo, Complice, Conteo, Coordenadas, Gatillo, ModoAcceso, PaqueteDescargado, Perfil, PerfilConVoz,
-  PlanEscape, Publicacion, Registro, Regla, ResultadoAlerta, Sesion, TextoCifrado, Voz,
+  PlanEscape, Publicacion, Registro, Regla, ResultadoAlerta, Sesion, TextoCifrado, Voz, ArchivoAudio, VozIA,
 } from './modelos';
 
 export type Detener = () => void;
@@ -42,7 +42,7 @@ export interface ConsultaHistorial {
   quitarEjemplos(): void;
   borrar(): void;
 }
-export type ClavePreferencia = 'estilo' | 'proximidad' | 'accion' | 'agitar' | 'perfil' | 'bomba' | 'servidor' | 'ia_nube' | 'ia_ejemplos';
+export type ClavePreferencia = 'estilo' | 'proximidad' | 'accion' | 'agitar' | 'perfil' | 'bomba' | 'servidor' | 'ia_nube' | 'ia_ejemplos' | 'fondo' | 'sensibilidad' | 'volumen';
 export interface Preferencias {
   leer(clave: ClavePreferencia, defecto?: string): string;
   guardar(clave: ClavePreferencia, valor: string | number): void;
@@ -85,6 +85,12 @@ export interface AlertasRemotas {
 export interface PlanesRemotos {
   planear(situacion: string, evitar: string): Promise<PlanEscape>;
 }
+export interface VocesRemotas {
+  listar(): Promise<VozIA[]>;
+  clonar(nombre: string, consentimiento: boolean, archivos: ArchivoAudio[]): Promise<VozIA>;
+  audio(id: number, texto: string): Promise<Uint8Array>;
+  borrar(id: number): Promise<void>;
+}
 export interface SesionActual {
   readonly usuario: string | null;
   readonly token: string | null;
@@ -111,10 +117,34 @@ export interface Vibrador {
   parar(): void;
 }
 export interface Hablante {
-  decir(texto: string, tono: { rate: number; pitch: number }, alTerminar: () => void): void;
+  decir(texto: string, tono: { rate: number; pitch: number; voz?: string | null }, alTerminar: () => void): void;
   callar(): void;
 }
 export type Aviso = { id: string; titulo: string; texto: string; tipo: string; segundos?: number };
+export interface Reproductor {
+  reproducir(uri: string, alTerminar: () => void): void;
+  parar(): void;
+}
+export type VozTelefono = { id: string; nombre: string };
+export interface VocesTelefono {
+  readonly lista: VozTelefono[];
+  mejor(): string | null;
+}
+export interface AlmacenAudios {
+  ruta(iaId: number, texto: string): string | null; // null si aún no está
+  guardar(iaId: number, texto: string, audio: Uint8Array): Promise<void>;
+  borrarDe(iaId: number): void;
+}
+export type AjustesFondo = { agitar: boolean; umbral: number; golpes: number; volumen: boolean };
+export type EstadoFondo = { vigilando: boolean; accesibilidad: boolean; encima: boolean };
+export interface GatillosFondo {
+  readonly disponible: boolean; // solo en el APK
+  configurar(a: AjustesFondo): void;
+  estado(): EstadoFondo;
+  abrirAccesibilidad(): void;
+  pedirEncima(): void;
+  sobreBloqueo(si: boolean): void;
+}
 export interface Notificaciones {
   permiso(pedir: boolean): Promise<boolean>;
   mostrar(a: Aviso): Promise<void>; // sin permiso no hace nada

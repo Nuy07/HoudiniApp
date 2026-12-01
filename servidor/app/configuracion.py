@@ -15,6 +15,11 @@ class Configuracion:
     puerto: int = 8000
     clave_ia: str = ""  # sin clave, la app usa solo la IA del teléfono
     modelo_ia: str = "claude-opus-5-5"
+    clave_voces: str = ""  # sin clave, la llamada usa las voces del teléfono
+    modelo_voces: str = "eleven_multilingual_v2"
+    # Sin clave de ElevenLabs se usa un modelo abierto y gratis en Hugging Face.
+    espacio_voces: str = "ResembleAI/Chatterbox-Multilingual-TTS"
+    token_hf: str = ""  # opcional: una cuenta gratis de Hugging Face da más cuota
     tras_proxy: bool = False  # en Render la dirección real del cliente llega en una cabecera
 
     @classmethod
@@ -27,4 +32,8 @@ class Configuracion:
         return cls(url_bd=url, conexiones=int(os.environ.get("BD_CONEXIONES", 5)),
                    clave_ia=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
                    modelo_ia=os.environ.get("IA_MODELO", "").strip() or cls.modelo_ia,
+                   clave_voces=os.environ.get("ELEVENLABS_API_KEY", "").strip(),
+                   modelo_voces=os.environ.get("VOCES_MODELO", "").strip() or cls.modelo_voces,
+                   espacio_voces=os.environ.get("VOCES_ESPACIO", "").strip() or cls.espacio_voces,
+                   token_hf=os.environ.get("HF_TOKEN", "").strip(),
                    puerto=int(os.environ.get("PORT", 8000)), tras_proxy=bool(os.environ.get("RENDER")))

@@ -61,7 +61,7 @@ export class ServicioAsistente {
   guardar(r: Respuesta) {
     if (r.guardado) return;
     const { llamada, mensajes, titulo, accion } = r.plan;
-    const vozId = this.voces.agregar(llamada.voz);
+    const vozId = this.voces.agregar({ ...llamada.voz, iaId: null, sistema: null });
     this.preferencias.guardar('perfil', this.perfiles.agregar({ nombre: llamada.nombre, etiqueta: llamada.etiqueta, vozId }));
     this.preferencias.guardar('bomba', this.bombas.agregar({ nombre: titulo, mensajes }));
     this.preferencias.guardar('accion', accion);

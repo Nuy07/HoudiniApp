@@ -61,6 +61,14 @@ Si la nube no responde o no está activada, contesta la IA del teléfono. Ante s
 
 Para activar la nube agrega `ANTHROPIC_API_KEY` en Render > Environment. `IA_MODELO` es opcional.
 
+## Voces y gatillos
+
+- **Voces del teléfono:** cada voz puede usar una voz distinta del sistema. Por defecto, la más natural que funcione sin internet.
+- **Voz con IA:** en Perfiles > Voces > Clonar con IA se graban o eligen audios de una persona, **con su permiso**. Por defecto la API usa **Chatterbox Multilingual**, un modelo abierto y gratis que corre en Hugging Face (`servidor/app/infraestructura/voces_chatterbox.py`). La muestra se guarda en Supabase y el modelo clona la voz en cada frase. Con `ELEVENLABS_API_KEY` en Render se usa ElevenLabs, que es de pago. El audio de cada frase se descarga al teléfono, así la llamada funciona sin internet.
+- **Agitar con la app cerrada y teclas de volumen** (solo Android y solo en el APK): módulo nativo en `movil/modules/gatillos-fondo/`. Un servicio en primer plano vigila el acelerómetro. Un servicio de accesibilidad, que la persona activa, detecta bajar, subir y bajar el volumen. La sensibilidad de agitar se elige en Reglas.
+
+Al actualizar, vuelve a ejecutar `servidor/bd/esquema.sql` en Supabase: agrega la tabla `voces_ia` sin tocar los datos.
+
 ## API en tu computadora
 
     cd servidor

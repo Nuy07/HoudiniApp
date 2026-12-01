@@ -32,6 +32,10 @@ class Alerta(BaseModel):
     lng: float | None = Field(default=None, ge=-180, le=180)
 
 
+class Frase(BaseModel):
+    texto: str = Field(max_length=400)
+
+
 class Situacion(BaseModel):
     situacion: str = Field(max_length=1000)
     evitar: str = Field(default="", max_length=100)

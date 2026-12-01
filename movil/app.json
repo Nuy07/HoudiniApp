@@ -2,6 +2,7 @@
   "expo": {
     "name": "HoudiniApp",
     "slug": "houdiniapp",
+    "owner": "xnayzx",
     "scheme": "houdiniapp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,6 +16,17 @@
     "android": {
       "package": "com.houdiniapp.movil",
       "allowBackup": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#0d1220",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -24,17 +36,40 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      ["expo-sqlite", { "useSQLCipher": true }],
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "expo-secure-store",
       "expo-asset",
-      ["expo-audio", { "microphonePermission": false }],
-      ["expo-location", {
-        "locationWhenInUsePermission": "HoudiniApp usa tu ubicación para activar tus reglas y avisar a tus cómplices."
-      }],
-      ["expo-sensors", {
-        "motionPermission": "HoudiniApp usa el movimiento para activar el escape al agitar y detectar el teléfono en tu oído."
-      }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "HoudiniApp usa el micrófono solo cuando grabas una voz para clonarla.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HoudiniApp usa tu ubicación para activar tus reglas y avisar a tus cómplices."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "HoudiniApp usa el movimiento para activar el escape al agitar y detectar el teléfono en tu oído."
+        }
+      ],
       "expo-notifications"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "069f7b23-1631-42e2-aa4f-22c5a4620a74"
+      }
+    }
   }
 }

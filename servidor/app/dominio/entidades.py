@@ -78,6 +78,20 @@ class Catalogo:
     totales: list[TotalPorTipo]
 
 
+# ---------- Voces con IA ----------
+@dataclass(frozen=True)
+class VozIA:
+    id: int
+    nombre: str
+
+
+@dataclass(frozen=True)
+class ArchivoAudio:
+    nombre: str
+    datos: bytes
+    tipo: str
+
+
 # ---------- Cómplices y alertas ----------
 @dataclass(frozen=True)
 class Vinculo:

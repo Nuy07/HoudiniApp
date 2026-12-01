@@ -1,0 +1,6 @@
+{
+  "name": "gatillos-fondo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gatillos de HoudiniApp que funcionan con la app cerrada: agitar y teclas de volumen (solo Android)."
+}

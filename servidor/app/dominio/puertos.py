@@ -2,8 +2,8 @@
 así se puede cambiar Supabase o probar en memoria sin tocar los servicios."""
 from typing import Protocol
 
-from .entidades import (AlertaGuardada, AlertaNueva, AlertaPendiente, Credencial, PaqueteDescargado, PaqueteNuevo,
-                        PaqueteResumen, Respaldo, SesionNueva, TotalPorTipo, Usuario, Vinculo)
+from .entidades import (AlertaGuardada, AlertaNueva, AlertaPendiente, ArchivoAudio, Credencial, PaqueteDescargado, PaqueteNuevo,
+                        PaqueteResumen, Respaldo, SesionNueva, TotalPorTipo, Usuario, Vinculo, VozIA)
 
 
 # ---------- Datos ----------
@@ -62,6 +62,17 @@ class RepositorioAlertas(Protocol):
     def marcar_recibida(self, yo: int, id_alerta: int) -> None: ...
 
 
+class RepositorioVocesIA(Protocol):
+    def listar(self, yo: int) -> list[VozIA]: ...
+
+    def crear(self, yo: int, nombre: str, id_proveedor: str) -> VozIA: ...
+
+    def del_usuario(self, yo: int, id_voz: int) -> str | None:
+        """Id de la voz en el proveedor, solo si es de esa persona."""
+
+    def borrar(self, yo: int, id_voz: int) -> None: ...
+
+
 # ---------- Otros ----------
 class Huellas(Protocol):
     def crear(self, clave: str) -> tuple[str, str]:
@@ -74,6 +85,16 @@ class GeneradorPlanes(Protocol):
     """Cualquier IA que sepa armar un plan de escape."""
 
     def generar(self, situacion: str, evitar: str) -> dict: ...
+
+
+class ProveedorVoces(Protocol):
+    """Cualquier servicio que sepa clonar una voz y leer texto con ella."""
+
+    def clonar(self, nombre: str, archivos: list[ArchivoAudio]) -> str: ...
+
+    def hablar(self, id_voz: str, texto: str) -> bytes: ...
+
+    def borrar(self, id_voz: str) -> None: ...
 
 
 class Mensajero(Protocol):

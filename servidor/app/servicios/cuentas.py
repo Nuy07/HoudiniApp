@@ -1,5 +1,6 @@
 import asyncio
 import re
+from collections.abc import Callable, Sequence
 
 from app.dominio.entidades import Acceso, Usuario
 from app.dominio.errores import DatosInvalidos, NoAutorizado
@@ -11,9 +12,11 @@ from .sesiones import ServicioSesiones
 
 class ServicioCuentas:
     def __init__(self, usuarios: RepositorioUsuarios, sesiones: ServicioSesiones, huellas: Huellas,
-                 limitador: LimitadorIntentos, mensajero: Mensajero):
+                 limitador: LimitadorIntentos, mensajero: Mensajero,
+                 limpiezas: Sequence[Callable[[Usuario], None]] = ()):
         self._usuarios, self._sesiones, self._huellas = usuarios, sesiones, huellas
         self._limitador, self._mensajero = limitador, mensajero
+        self._limpiezas = limpiezas  # lo que vive fuera de la base y se borra con la cuenta
 
     def registrar(self, usuario: str, clave: str) -> Acceso:
         usuario = self._normalizar(usuario)
@@ -34,6 +37,8 @@ class ServicioCuentas:
         return Acceso(credencial.usuario, self._sesiones.abrir(credencial.id))
 
     async def eliminar(self, yo: Usuario) -> None:
+        for limpiar in self._limpiezas:
+            await asyncio.to_thread(limpiar, yo)
         await asyncio.to_thread(self._usuarios.eliminar, yo.id)
         await self._mensajero.desconectar(yo.usuario)
 

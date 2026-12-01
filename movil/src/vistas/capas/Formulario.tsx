@@ -53,7 +53,7 @@ export function Formulario({ datos }: { datos: DatosFormulario }) {
           {datos.campos.map((c) => (
             <View key={c.id} style={s.campo}>
               <Entrada c={c} valor={valores[c.id]} fn={(v) => poner({ [c.id]: v })} />
-              {c.extra && <Mini t={c.extra.texto} fn={() => proteger(async () => poner(await c.extra!.accion()))} />}
+              {c.extra && <Mini t={c.extra.texto} fn={() => proteger(async () => poner((await c.extra!.accion(valores)) ?? {}))} />}
             </View>
           ))}
           {error !== '' && <Text style={e.error} accessibilityLiveRegion="polite">{error}</Text>}

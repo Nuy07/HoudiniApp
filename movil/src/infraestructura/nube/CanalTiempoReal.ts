@@ -64,14 +64,14 @@ export class CanalTiempoReal {
     this.cambios.avisar();
   }
   private alCerrarse(codigo?: number) {
+    const aceptado = this.conectado;
     this.socket = null;
     this.conectado = false;
     this.cambios.avisar();
-    if (codigo === SESION_NO_VALIDA) {
-      // Sesión vencida o cuenta borrada: la API responde 401 y se cierra la sesión local.
-      this.comprobarSesion().catch(() => {});
-      return;
-    }
+    // Sesión vencida o cuenta borrada: la API responde 401 y se cierra la sesión local.
+    // El proxy de Render no deja pasar el código 4001, por eso también se revisa si nunca aceptó.
+    if (codigo === SESION_NO_VALIDA || !aceptado) this.comprobarSesion().catch(() => {});
+    if (codigo === SESION_NO_VALIDA) return;
     this.reloj = setTimeout(() => this.conectar(), this.espera);
     this.espera = Math.min(this.espera * 2, ESPERA_MAXIMA);
   }

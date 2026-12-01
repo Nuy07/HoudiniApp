@@ -15,6 +15,7 @@ from app.servicios.cuentas import ServicioCuentas
 from app.servicios.respaldos import ServicioRespaldos
 from app.servicios.sesiones import ServicioSesiones
 from app.servicios.tienda import ServicioTienda
+from app.servicios.voces import ServicioVoces
 
 
 def _del_contenedor(nombre: str):
@@ -30,6 +31,7 @@ Tienda = Annotated[ServicioTienda, _del_contenedor("tienda")]
 Complices = Annotated[ServicioComplices, _del_contenedor("complices")]
 Alertas = Annotated[ServicioAlertas, _del_contenedor("alertas")]
 Asistente = Annotated[ServicioAsistente, _del_contenedor("asistente")]
+Voces = Annotated[ServicioVoces, _del_contenedor("voces")]
 Conexiones = Annotated[ConexionesWebSocket, _del_contenedor("conexiones")]
 
 

@@ -3,7 +3,7 @@ import type { CopiaLocal } from '../../dominio/puertos';
 import type { BaseLocal, Dato } from './BaseLocal';
 
 const TABLAS: Record<string, string[]> = {
-  voces: ['id', 'nombre', 'rate', 'pitch', 'guion'],
+  voces: ['id', 'nombre', 'rate', 'pitch', 'guion', 'ia_id', 'sistema'],
   perfiles: ['id', 'nombre', 'etiqueta', 'voz_id'],
   bombas: ['id', 'nombre', 'mensajes'],
   reglas: ['id', 'nombre', 'lat', 'lng', 'radio', 'accion', 'activa'],

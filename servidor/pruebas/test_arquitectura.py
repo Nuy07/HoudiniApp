@@ -5,8 +5,8 @@ import unittest
 from app.configuracion import RAIZ
 
 PROHIBIDO = {
-    "dominio": r"anthropic|fastapi|starlette|psycopg|pydantic|app\.(servicios|infraestructura|api)",
-    "servicios": r"anthropic|fastapi|starlette|psycopg|pydantic|app\.(infraestructura|api)",
+    "dominio": r"anthropic|httpx|gradio_client|fastapi|starlette|psycopg|pydantic|app\.(servicios|infraestructura|api)",
+    "servicios": r"anthropic|httpx|gradio_client|fastapi|starlette|psycopg|pydantic|app\.(infraestructura|api)",
     "infraestructura": r"app\.(servicios|api)",
     "api": r"psycopg|anthropic",
 }

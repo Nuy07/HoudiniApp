@@ -3,7 +3,7 @@
 import { getRandomBytes } from 'expo-crypto';
 import { openDatabaseSync, type SQLiteBindValue, type SQLiteDatabase } from 'expo-sqlite';
 import type { AlmacenSeguro, Notificable } from '../../dominio/puertos';
-import { ESQUEMA, sembrar } from './esquema';
+import { ESQUEMA, migrarVocesIA, sembrar } from './esquema';
 
 export type Dato = SQLiteBindValue;
 export type Ejecutar = (sql: string, params?: Dato[]) => void;
@@ -24,6 +24,7 @@ export class BaseLocal {
     this.bd.execSync(ESQUEMA);
     const version = this.uno<{ user_version: number }>('PRAGMA user_version')!.user_version;
     if (version === 0) this.bd.withTransactionSync(() => sembrar(this.bd));
+    if (version < 2) this.bd.withTransactionSync(() => migrarVocesIA(this.bd));
   }
 
   todos<T>(sql: string, params: Dato[] = []) { return this.bd.getAllSync<T>(sql, params); }

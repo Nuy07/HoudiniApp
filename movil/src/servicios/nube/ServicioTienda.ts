@@ -21,7 +21,7 @@ export class ServicioTienda {
   // Guarda el paquete en el teléfono: ya funciona sin internet.
   async descargar(id: number) {
     const { nombre, etiqueta, voz } = aPerfil(await this.remota.descargar(id));
-    this.perfiles.agregar({ nombre, etiqueta, vozId: this.voces.agregar(voz) });
+    this.perfiles.agregar({ nombre, etiqueta, vozId: this.voces.agregar({ ...voz, iaId: null, sistema: null }) });
   }
 }
 

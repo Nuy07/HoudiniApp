@@ -4,6 +4,7 @@ import type { Ruta } from '../../estado/Navegacion';
 import type { NombreIcono } from '../componentes/Icono';
 import { Ajustes } from '../pantallas/Ajustes';
 import { Asistente } from '../pantallas/Asistente';
+import { ClonarVoz } from '../pantallas/ClonarVoz';
 import { Complices } from '../pantallas/Complices';
 import { Historial } from '../pantallas/Historial';
 import { Inicio } from '../pantallas/Inicio';
@@ -14,6 +15,7 @@ import { Tienda } from '../pantallas/Tienda';
 export const PANTALLAS: Record<Ruta, ComponentType> = {
   inicio: Inicio, perfiles: Perfiles, reglas: Reglas, historial: Historial, tienda: Tienda, complices: Complices, ajustes: Ajustes,
   asistente: Asistente,
+  voces: ClonarVoz,
 };
 // Estas manejan su propio desplazamiento.
 export const FIJAS: Ruta[] = ['asistente'];

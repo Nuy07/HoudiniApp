@@ -10,6 +10,12 @@ import { NotificacionesExpo } from './infraestructura/dispositivo/Notificaciones
 import { SonidosExpo } from './infraestructura/dispositivo/SonidosExpo';
 import { UbicacionExpo } from './infraestructura/dispositivo/UbicacionExpo';
 import { VibradorNativo } from './infraestructura/dispositivo/VibradorNativo';
+import { AudiosVoz } from './infraestructura/dispositivo/AudiosVoz';
+import { GatillosFondoNativo } from './infraestructura/dispositivo/GatillosFondoNativo';
+import { ReproductorExpo } from './infraestructura/dispositivo/ReproductorExpo';
+import { VocesTelefonoExpo } from './infraestructura/dispositivo/VocesTelefonoExpo';
+import { VocesApi } from './infraestructura/nube/VocesApi';
+import { ServicioVocesIA } from './servicios/voces/ServicioVocesIA';
 import { BaseLocal } from './infraestructura/local/BaseLocal';
 import { BombasSqlite } from './infraestructura/local/BombasSqlite';
 import { CopiaSqlite } from './infraestructura/local/CopiaSqlite';
@@ -29,7 +35,7 @@ import { RespaldoApi } from './infraestructura/nube/RespaldoApi';
 import { SesionGuardada } from './infraestructura/nube/SesionGuardada';
 import { TiendaApi } from './infraestructura/nube/TiendaApi';
 import type {
-  ColeccionBombas, ColeccionPerfiles, ColeccionReglas, ColeccionVoces, ComplicesRemotos, ConsultaHistorial, Notificaciones, Preferencias, Ubicacion,
+  ColeccionBombas, ColeccionPerfiles, ColeccionReglas, ColeccionVoces, ComplicesRemotos, ConsultaHistorial, GatillosFondo, Notificaciones, Preferencias, Ubicacion, VocesTelefono,
 } from './dominio/puertos';
 import { Avisos } from './estado/Avisos';
 import { Emisor } from './dominio/Emisor';
@@ -67,6 +73,7 @@ export interface Contenedor {
   servidor: DireccionServidor; api: { probar(): Promise<void> }; canal: { readonly enLinea: boolean };
   cuenta: ServicioCuenta; respaldo: ServicioRespaldo; tienda: ServicioTienda; complices: ComplicesRemotos; alertas: ServicioAlertas;
   asistente: ServicioAsistente;
+  vocesIA: ServicioVocesIA; vocesTelefono: VocesTelefono; fondo: GatillosFondo;
   derivador: DerivadorWebView;
   iniciar(): Promise<void>;
 }
@@ -87,6 +94,9 @@ export function crearContenedor(): Contenedor {
   const ubicacion = new UbicacionExpo();
   const ciclo = new CicloAppNativo();
   const derivador = new DerivadorWebView(cambios);
+  const audios = new AudiosVoz();
+  const fondo = new GatillosFondoNativo();
+  const vocesTelefono = new VocesTelefonoExpo();
 
   // Base local
   const base = new BaseLocal(almacen, cambios);
@@ -98,12 +108,12 @@ export function crearContenedor(): Contenedor {
   const preferencias = new PreferenciasSqlite(base);
 
   // Escapes
-  const llamada = new LlamadaFalsa(perfiles, preferencias, historial, avisos, cambios);
+  const llamada = new LlamadaFalsa(perfiles, preferencias, historial, avisos, cambios, audios);
   const bomba = new BombaNotificaciones(bombas, preferencias, historial, sonidos, vibrador, notificaciones, avisos, cambios);
   const lanzador = new Lanzador([llamada, bomba], preferencias, () => Keyboard.dismiss());
 
   // Gatillos
-  const agitar = new GatilloAgitar(acelerometro, preferencias, () => lanzador.lanzarPreferido('agitar'));
+  const agitar = new GatilloAgitar(acelerometro, fondo, preferencias, () => lanzador.lanzarPreferido('agitar'));
   const gps = new GatilloGps(ubicacion, reglas, avisos, (accion) => lanzador.lanzar(accion, 'gps'));
   const temporizador = new Temporizador(notificaciones, ciclo, avisos, () => llamada.perfil()?.nombre, () => lanzador.lanzarPreferido('temporizador'));
   const discreto = new ModoDiscreto(cambios, () => lanzador.lanzarPreferido('discreto'));
@@ -117,6 +127,7 @@ export function crearContenedor(): Contenedor {
   const alertas = new ServicioAlertas(new AlertasApi(api), ubicacion, avisos, vibrador, notificaciones);
   const cuenta = new ServicioCuenta(new CuentasApi(api), sesion, derivador, () => alertas.olvidar());
   const respaldo = new ServicioRespaldo(new RespaldoApi(api), new CopiaSqlite(base), new CifradorAesGcm(), sesion, () => gps.reglasReemplazadas());
+  const vocesIA = new ServicioVocesIA(new VocesApi(api), voces, audios, cambios);
   const tienda = new ServicioTienda(new TiendaApi(api), voces, perfiles);
 
   // Inteligencia artificial
@@ -132,6 +143,9 @@ export function crearContenedor(): Contenedor {
     temporizador.iniciar();
     agitar.iniciar();
     gps.vigilar();
+    vocesTelefono.cargar().catch(() => {});
+    // El servicio nativo abre la app con el gatillo que se activó.
+    fondo.alDisparar((g) => lanzador.lanzarPreferido(g === 'hardware' ? 'hardware' : 'agitar'));
     notificaciones.alTocar((tipo) => {
       if (tipo === 'programado') temporizador.disparar();
       if (tipo === 'alerta') navegacion.ir('complices');
@@ -142,8 +156,8 @@ export function crearContenedor(): Contenedor {
     cambios, navegacion, avisos, formularios, base, voces, perfiles, bombas, reglas, historial, preferencias,
     ejemplos: new DatosEjemplo(historial), lanzador, llamada, bomba,
     estiloLlamada: new EstiloLlamada(preferencias, Platform.OS === 'ios' ? 'ios' : 'android'),
-    timbre: new Timbre(sonidos, vibrador), narrador: new Narrador(new HablanteExpo()), oido: new DetectorOido(acelerometro, preferencias),
+    timbre: new Timbre(sonidos, vibrador), narrador: new Narrador(new HablanteExpo(vocesTelefono), new ReproductorExpo()), oido: new DetectorOido(acelerometro, preferencias),
     agitar, gps, temporizador, discreto, notificaciones, ubicacion, servidor, api, canal,
-    cuenta, respaldo, tienda, complices, alertas, asistente, derivador, iniciar,
+    cuenta, respaldo, tienda, complices, alertas, asistente, vocesIA, vocesTelefono, fondo, derivador, iniciar,
   };
 }

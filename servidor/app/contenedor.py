@@ -6,12 +6,16 @@ from app.infraestructura.base_datos import BaseDatos
 from app.infraestructura.conexiones import ConexionesWebSocket
 from app.infraestructura.huellas import HuellasScrypt
 from app.infraestructura.ia_claude import PlanesClaude
+from app.infraestructura.voces_chatterbox import VocesChatterbox
+from app.infraestructura.voces_elevenlabs import VocesElevenLabs
 from app.infraestructura.repositorios.alertas import AlertasPostgres
 from app.infraestructura.repositorios.complices import ComplicesPostgres
+from app.infraestructura.repositorios.muestras import MuestrasPostgres
 from app.infraestructura.repositorios.respaldos import RespaldosPostgres
 from app.infraestructura.repositorios.sesiones import SesionesPostgres
 from app.infraestructura.repositorios.tienda import TiendaPostgres
 from app.infraestructura.repositorios.usuarios import UsuariosPostgres
+from app.infraestructura.repositorios.voces import VocesPostgres
 from app.servicios.alertas import ServicioAlertas
 from app.servicios.asistente import ServicioAsistente
 from app.servicios.complices import ServicioComplices
@@ -20,6 +24,7 @@ from app.servicios.limitadores import LimitadorIntentos, Pausa
 from app.servicios.respaldos import ServicioRespaldos
 from app.servicios.sesiones import ServicioSesiones
 from app.servicios.tienda import ServicioTienda
+from app.servicios.voces import ServicioVoces
 
 DIA = 86400
 
@@ -33,8 +38,17 @@ class Contenedor:
         self.limite_direccion = LimitadorIntentos(maximo=20)
 
         self.sesiones = ServicioSesiones(SesionesPostgres(bd))
+        # Por día: 3 clonaciones y 150 frases por persona, 1000 frases en total.
+        c = configuracion
+        voces = (VocesElevenLabs(c.clave_voces, c.modelo_voces) if c.clave_voces
+                 else VocesChatterbox(MuestrasPostgres(bd), c.espacio_voces, c.token_hf) if c.espacio_voces else None)
+        self.voces = ServicioVoces(
+            voces, VocesPostgres(bd), LimitadorIntentos(maximo=3, ventana=DIA, aviso="Ya clonaste suficientes voces hoy."),
+            LimitadorIntentos(maximo=150, ventana=DIA, aviso="Ya usaste tus frases de hoy con voz IA."),
+            LimitadorIntentos(maximo=1000, ventana=DIA, aviso="Las voces con IA llegaron a su límite de hoy."))
         self.cuentas = ServicioCuentas(UsuariosPostgres(bd), self.sesiones, HuellasScrypt(),
-                                       LimitadorIntentos(maximo=60), self.conexiones)
+                                       LimitadorIntentos(maximo=60), self.conexiones,
+                                       limpiezas=[self.voces.borrar_todas])
         self.respaldos = ServicioRespaldos(RespaldosPostgres(bd))
         self.tienda = ServicioTienda(TiendaPostgres(bd), VALIDADORES)
         self.complices = ServicioComplices(ComplicesPostgres(bd), self.conexiones)

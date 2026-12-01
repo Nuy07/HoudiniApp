@@ -37,6 +37,24 @@ create table if not exists public.marketplace (
   creado       timestamptz not null default now()
 );
 
+-- Voces clonadas con IA: aquí solo el id del proveedor, nunca el audio.
+create table if not exists public.voces_ia (
+  id            bigint generated always as identity primary key,
+  usuario_id    bigint not null references public.usuarios (id) on delete cascade,
+  nombre        text not null check (length(nombre) between 1 and 40),
+  proveedor_id  text not null unique,
+  creada        timestamptz not null default now()
+);
+
+-- Muestra de voz para el modelo gratis, que clona en cada frase.
+create table if not exists public.muestras_voz (
+  id      text primary key,
+  nombre  text not null,
+  tipo    text not null,
+  audio   bytea not null check (length(audio) <= 8000000),
+  creada  timestamptz not null default now()
+);
+
 -- ---------- TIEMPO REAL: cómplices y alertas ----------
 create table if not exists public.complices (
   solicitante_id   bigint not null references public.usuarios (id) on delete cascade,
@@ -62,6 +80,7 @@ create table if not exists public.alertas (
 -- ---------- Índices ----------
 create index if not exists sesiones_usuario on public.sesiones (usuario_id);
 create index if not exists sesiones_expira on public.sesiones (expira);
+create index if not exists voces_ia_usuario on public.voces_ia (usuario_id);
 create index if not exists marketplace_autor on public.marketplace (autor_id);
 create index if not exists complices_destinatario on public.complices (destinatario_id);
 create index if not exists alertas_de on public.alertas (de_id);
@@ -86,8 +105,10 @@ alter table public.respaldos   enable row level security;
 alter table public.marketplace enable row level security;
 alter table public.complices   enable row level security;
 alter table public.alertas     enable row level security;
+alter table public.voces_ia    enable row level security;
+alter table public.muestras_voz enable row level security;
 
 revoke all on public.usuarios, public.sesiones, public.respaldos, public.marketplace,
-  public.complices, public.alertas from anon, authenticated;
+  public.complices, public.alertas, public.voces_ia, public.muestras_voz from anon, authenticated;
 
 commit;

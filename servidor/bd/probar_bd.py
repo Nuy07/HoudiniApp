@@ -7,7 +7,7 @@ from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
 
-TABLAS = ["usuarios", "sesiones", "respaldos", "marketplace", "complices", "alertas"]
+TABLAS = ["usuarios", "sesiones", "respaldos", "marketplace", "complices", "alertas", "voces_ia", "muestras_voz"]
 
 
 def main():

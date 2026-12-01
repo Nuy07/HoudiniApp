@@ -30,3 +30,8 @@ export function sembrar(bd: SQLiteDatabase) {
   ])]);
   bd.execSync('PRAGMA user_version = 1');
 }
+
+// Versión 2: voces con IA y voz del teléfono elegida.
+export function migrarVocesIA(bd: SQLiteDatabase) {
+  bd.execSync('ALTER TABLE voces ADD COLUMN ia_id INTEGER; ALTER TABLE voces ADD COLUMN sistema TEXT; PRAGMA user_version = 2;');
+}
